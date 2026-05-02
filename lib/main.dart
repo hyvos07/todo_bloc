@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:todo_bloc/presentation/bloc/todo_bloc.dart';
+import 'package:todo_bloc/presentation/cubit/todo_cubit.dart';
 import 'package:todo_bloc/presentation/cubit/theme_cubit.dart';
 import 'package:todo_bloc/presentation/cubit/theme_state.dart';
 import 'package:todo_bloc/presentation/page/home_page.dart';
@@ -17,7 +17,7 @@ class MainApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
-        BlocProvider<TodoBloc>(create: (_) => TodoBloc()),
+        BlocProvider<TodoCubit>(create: (_) => TodoCubit()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, state) {

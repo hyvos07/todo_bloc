@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:todo_bloc/presentation/bloc/todo_bloc.dart';
-import 'package:todo_bloc/presentation/bloc/todo_event.dart';
-import 'package:todo_bloc/presentation/bloc/todo_state.dart';
+import 'package:todo_bloc/presentation/cubit/todo_cubit.dart';
+import 'package:todo_bloc/presentation/cubit/todo_state.dart';
 import 'package:todo_bloc/presentation/cubit/theme_cubit.dart';
 import 'package:todo_bloc/presentation/cubit/theme_state.dart';
 
@@ -55,7 +54,7 @@ class HomePage extends StatelessWidget {
     }
 
     if (title != null && title.trim().isNotEmpty) {
-      context.read<TodoBloc>().add(AddTodoEvent(title: title.trim()));
+      context.read<TodoCubit>().addTodo(title.trim());
     }
   }
 
@@ -75,7 +74,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<TodoBloc, TodoState>(
+    return BlocListener<TodoCubit, TodoState>(
       listenWhen: (previous, current) =>
           previous.todos.isNotEmpty && current.todos.isEmpty,
       listener: (context, state) {
@@ -87,7 +86,7 @@ class HomePage extends StatelessWidget {
         appBar: AppBar(
           title: const Text('Todo List'),
           actions: [
-            BlocSelector<TodoBloc, TodoState, int>(
+            BlocSelector<TodoCubit, TodoState, int>(
               selector: (state) =>
                   state.todos.where((todo) => !todo.isCompleted).length,
               builder: (context, remaining) {
@@ -111,7 +110,7 @@ class HomePage extends StatelessWidget {
             const SizedBox(width: 8),
           ],
         ),
-        body: BlocConsumer<TodoBloc, TodoState>(
+        body: BlocConsumer<TodoCubit, TodoState>(
           listenWhen: (previous, current) {
             final hadIncomplete = previous.todos.any(
               (todo) => !todo.isCompleted,
@@ -147,18 +146,14 @@ class HomePage extends StatelessWidget {
                     leading: Checkbox(
                       value: todo.isCompleted,
                       onChanged: (_) {
-                        context.read<TodoBloc>().add(
-                          ToggleTodoEvent(id: todo.id),
-                        );
+                        context.read<TodoCubit>().toggleTodo(todo.id);
                       },
                     ),
                     title: Text(todo.title, style: titleStyle),
                     trailing: IconButton(
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () {
-                        context.read<TodoBloc>().add(
-                          DeleteTodoEvent(id: todo.id),
-                        );
+                        context.read<TodoCubit>().deleteTodo(todo.id);
                       },
                     ),
                   ),
